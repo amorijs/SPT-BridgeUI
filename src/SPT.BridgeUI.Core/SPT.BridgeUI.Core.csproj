@@ -9,14 +9,15 @@
         <AssemblyName>SPT.BridgeUI.Core</AssemblyName>
         
         <!-- NuGet Package Metadata -->
-        <PackageId>SPT.BridgeUI.Core</PackageId>
-        <Version>1.0.0</Version>
+        <PackageId>SPTBridgeUI.Core</PackageId>
+        <Version>1.0.4</Version>
         <Authors>SPT Community</Authors>
         <Description>Type-safe web UIs for SPT mods. Use React, Vue, or any frontend with auto-generated TypeScript from C#.</Description>
         <PackageTags>spt;tarkov;modding;webui;typescript;bridge</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageProjectUrl>https://github.com/c-weis/spt-web-api</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/c-weis/spt-web-api</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/amorijs/SPT-BridgeUI</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/amorijs/SPT-BridgeUI</RepositoryUrl>
+        <IsPackable>true</IsPackable>
         
         <!-- Build settings -->
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -27,6 +28,8 @@
         <!-- Disable Web SDK artifacts -->
         <GenerateDependencyFile>false</GenerateDependencyFile>
         <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+
+        <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
 
     <ItemGroup>
@@ -35,6 +38,10 @@
         <PackageReference Include="SPTarkov.DI" Version="4.0.0" PrivateAssets="all" />
         <PackageReference Include="SPTarkov.Server.Core" Version="4.0.0" PrivateAssets="all" />
         <PackageReference Include="SPTarkov.Server.Web" Version="4.0.0" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="../../README.md" Pack="true" PackagePath="/" />
     </ItemGroup>
 </Project>
 

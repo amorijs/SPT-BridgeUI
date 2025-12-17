@@ -15,31 +15,27 @@ A framework for SPT Tarkov mod developers to create web-based UIs using any fron
 
 ### 1. Add the SDK to Your Project
 
-**Option A: Install as SPT Mod Dependency (Recommended)**
-
-Install the `BridgeUI` mod into your SPT installation. Then add it as a dependency in your mod's metadata:
-
-```csharp
-public override Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; } = new()
-{
-    { "com.spt.bridgeui", new("~1.0.0") }
-};
-```
-
-This ensures the SDK is loaded before your mod and shared across all Web UI mods.
-
-**Option B: Direct Reference**
-
-Include the SDK DLL directly in your mod folder and reference it in your `.csproj`:
+Add the NuGet package to your `.csproj`:
 
 ```xml
-<ItemGroup>
-    <Reference Include="SPT.BridgeUI.Core">
-        <HintPath>path/to/SPT.BridgeUI.Core.dll</HintPath>
-    </Reference>
-    <!-- Or as a project reference during development: -->
-    <!-- <ProjectReference Include="path/to/SPT.BridgeUI.Core.csproj" /> -->
-</ItemGroup>
+<PackageReference Include="SPTBridgeUI.Core" Version="1.0.4" />
+```
+
+Or via CLI:
+
+```bash
+dotnet add package SPTBridgeUI.Core
+```
+
+**Note:** If your project uses `<CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>` (common for SPT mods), add this target to copy the SDK DLL:
+
+```xml
+<Target Name="CopyBridgeUI" AfterTargets="Build">
+    <ItemGroup>
+        <BridgeUIDll Include="$(NuGetPackageRoot)sptbridgeui.core\**\SPT.BridgeUI.Core.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(BridgeUIDll)" DestinationFolder="$(OutputPath)" />
+</Target>
 ```
 
 ### 2. Create Your Web UI Class
@@ -88,7 +84,7 @@ Place your built frontend in the `wwwroot` folder of your mod:
 YourMod/
 ├── YourMod.dll
 ├── YourMod.deps.json
-├── SPT.BridgeUI.Core.dll          # Only needed if using Option B (direct reference)
+├── SPT.BridgeUI.Core.dll        # Included via NuGet
 └── wwwroot/
     ├── index.html
     ├── styles.css
@@ -97,6 +93,21 @@ YourMod/
 
 > ⚠️ **IMPORTANT**: JavaScript files must use `.mjs` extension (not `.js`).  
 > SPT's mod validator rejects mods containing `.js` or `.ts` files, treating them as legacy TypeScript mods.
+
+**Ensure wwwroot is copied to output:**
+
+Add this MSBuild target to your `.csproj` to copy frontend files during build:
+
+```xml
+<Target Name="CopyWwwroot" AfterTargets="Build">
+    <ItemGroup>
+        <WebAssets Include="$(ProjectDir)wwwroot\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WebAssets)" DestinationFolder="$(OutputPath)wwwroot\%(RecursiveDir)" />
+</Target>
+```
+
+> 💡 This works for both `Microsoft.NET.Sdk` and `Microsoft.NET.Sdk.Web` projects.
 
 ### 4. Access Your UI
 
@@ -278,7 +289,7 @@ See the demo for yourself:
 ## Project Structure
 
 ```
-SPT.WebUI.SDK/
+SPTBridgeUI/
 ├── src/
 │   └── SPT.BridgeUI.Core/           # Core SDK library
 │       ├── WebUiModBase.cs       # Base class for mods
@@ -305,10 +316,7 @@ SPT.WebUI.SDK/
 
 ### SDK Distribution
 
-The `SPT.BridgeUI.Core.dll` must be available at runtime. Options:
-
-1. **Shared SDK mod** (recommended) - Install `BridgeUI` mod and declare it as a dependency
-2. **Include in mod folder** - Bundle the DLL directly with your mod
+Each mod using BridgeUI includes its own copy of `SPT.BridgeUI.Core.dll` (~30KB). This is the simplest and most reliable approach - no separate mod installation required.
 
 ### Required Attribute
 
@@ -322,7 +330,7 @@ Generate TypeScript types and API clients from your C# code using the CLI tool.
 
 ```bash
 # Install as a global tool
-dotnet tool install --global SPT.BridgeUI.TypeGen
+dotnet tool install --global SPTBridgeUI.TypeGen
 
 # Or run from source during development
 dotnet run --project src/SPT.BridgeUI.TypeGen -- [options]

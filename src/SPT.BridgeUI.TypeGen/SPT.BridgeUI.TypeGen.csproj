@@ -12,14 +12,14 @@
         <ToolCommandName>spt-bridgeui-typegen</ToolCommandName>
         
         <!-- NuGet Package Metadata -->
-        <PackageId>SPT.BridgeUI.TypeGen</PackageId>
+        <PackageId>SPTBridgeUI.TypeGen</PackageId>
         <Version>1.0.0</Version>
         <Authors>SPT Community</Authors>
         <Description>CLI tool to generate TypeScript types and type-safe API clients from C# models for SPT BridgeUI mods.</Description>
         <PackageTags>spt;tarkov;modding;typescript;codegen;cli</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageProjectUrl>https://github.com/c-weis/spt-web-api</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/c-weis/spt-web-api</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/amorijs/SPT-BridgeUI</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/amorijs/SPT-BridgeUI</RepositoryUrl>
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
 
