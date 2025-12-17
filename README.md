@@ -6,10 +6,10 @@ A framework for SPT Tarkov mod developers to create web-based UIs using any fron
 
 - 🎨 **Any Frontend** - Use React, Vue, Svelte, or vanilla HTML/JS
 - 🔒 **End-to-End Type Safety** - Auto-generate TypeScript types and API clients from C#
-- 🔥 **Hot Reload** - Dev server proxy for instant updates during development
 - 🔌 **Simple API Definition** - Attribute-based API endpoints with automatic routing
 - 📁 **Static File Serving** - Built-in serving of bundled frontend with SPA support
 - ⚡ **Minimal Boilerplate** - Extend `WebUiModBase` and start building
+- 🔥 **Hot Reload (Experimental)** - Dev server proxy for instant updates during development
 
 ## Quick Start
 
