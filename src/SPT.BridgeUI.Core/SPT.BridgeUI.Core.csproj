@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+        <TargetFramework>net9.0-windows</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+        <OutputType>Library</OutputType>
+        <RootNamespace>SPT.BridgeUI.Core</RootNamespace>
+        <AssemblyName>SPT.BridgeUI.Core</AssemblyName>
+        
+        <!-- NuGet Package Metadata -->
+        <PackageId>SPT.BridgeUI.Core</PackageId>
+        <Version>1.0.0</Version>
+        <Authors>SPT Community</Authors>
+        <Description>Type-safe web UIs for SPT mods. Use React, Vue, or any frontend with auto-generated TypeScript from C#.</Description>
+        <PackageTags>spt;tarkov;modding;webui;typescript;bridge</PackageTags>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/c-weis/spt-web-api</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/c-weis/spt-web-api</RepositoryUrl>
+        
+        <!-- Build settings -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+        <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+        
+        <!-- Disable Web SDK artifacts -->
+        <GenerateDependencyFile>false</GenerateDependencyFile>
+        <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- SPT Server dependencies - consumers will have these -->
+        <PackageReference Include="SPTarkov.Common" Version="4.0.0" PrivateAssets="all" />
+        <PackageReference Include="SPTarkov.DI" Version="4.0.0" PrivateAssets="all" />
+        <PackageReference Include="SPTarkov.Server.Core" Version="4.0.0" PrivateAssets="all" />
+        <PackageReference Include="SPTarkov.Server.Web" Version="4.0.0" PrivateAssets="all" />
+    </ItemGroup>
+</Project>
+
