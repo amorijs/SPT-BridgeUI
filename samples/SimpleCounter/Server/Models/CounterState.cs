@@ -70,3 +70,38 @@ public class AdjustCounterRequest
     public int Amount { get; set; } = 1;
 }
 
+/// <summary>
+/// Generic API response wrapper - tests generic type generation.
+/// </summary>
+[ExportTs]
+public class ApiResponse<T>
+{
+    [JsonPropertyName("success")]
+    public bool Success { get; set; } = true;
+    
+    [JsonPropertyName("message")]
+    public string? Message { get; set; }
+    
+    [JsonPropertyName("data")]
+    public T? Data { get; set; }
+}
+
+/// <summary>
+/// Generic paginated response - tests multiple type parameters.
+/// </summary>
+[ExportTs]
+public class PaginatedResponse<TItem, TMeta>
+{
+    [JsonPropertyName("items")]
+    public List<TItem> Items { get; set; } = new();
+    
+    [JsonPropertyName("meta")]
+    public TMeta? Meta { get; set; }
+    
+    [JsonPropertyName("totalCount")]
+    public int TotalCount { get; set; }
+    
+    [JsonPropertyName("page")]
+    public int Page { get; set; } = 1;
+}
+

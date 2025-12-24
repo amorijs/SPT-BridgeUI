@@ -128,7 +128,7 @@ public class TypeScriptGenerator
             
             foreach (var (type, customName) in exportedTypes)
             {
-                var tsName = customName ?? type.Name;
+                var tsName = customName ?? StripGenericArity(type.Name);
                 typeNames.Add(tsName);
                 
                 if (type.IsEnum)
@@ -295,7 +295,17 @@ public class TypeScriptGenerator
     
     private void GenerateInterface(StringBuilder sb, Type type, string name)
     {
-        sb.AppendLine($"export interface {name} {{");
+        // Handle generic types - strip `N suffix and add type parameters
+        var genericParams = "";
+        if (type.IsGenericTypeDefinition)
+        {
+            var typeParams = type.GetGenericArguments();
+            genericParams = "<" + string.Join(", ", typeParams.Select(t => t.Name)) + ">";
+            // Strip the `N suffix from name
+            name = StripGenericArity(name);
+        }
+        
+        sb.AppendLine($"export interface {name}{genericParams} {{");
         
         var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance);
         foreach (var prop in properties)
@@ -327,6 +337,12 @@ public class TypeScriptGenerator
     
     private string GetTypeScriptType(Type type)
     {
+        // Handle generic type parameters (T, TData, etc.)
+        if (type.IsGenericParameter)
+        {
+            return type.Name;
+        }
+        
         // Handle nullable types
         var underlyingType = Nullable.GetUnderlyingType(type);
         if (underlyingType != null)
@@ -341,7 +357,7 @@ public class TypeScriptGenerator
             return $"{GetTypeScriptType(elementType)}[]";
         }
         
-        // Handle generic collections (List<T>, IEnumerable<T>, etc.)
+        // Handle generic types (including collections and custom generics)
         if (type.IsGenericType)
         {
             var genericDef = type.GetGenericTypeDefinition();
@@ -366,6 +382,11 @@ public class TypeScriptGenerator
             {
                 return GetTypeScriptType(genericArgs[0]);
             }
+            
+            // Custom generic types (e.g., ApiResponse<T>) → ApiResponse<T>
+            var baseName = StripGenericArity(genericDef.Name);
+            var typeArgs = string.Join(", ", genericArgs.Select(GetTypeScriptType));
+            return $"{baseName}<{typeArgs}>";
         }
         
         // Primitive type mappings
@@ -391,7 +412,7 @@ public class TypeScriptGenerator
             "System.Guid" => "string",
             "System.Object" => "unknown",
             "System.Void" => "void",
-            _ => type.Name // Use type name for complex types (assumes they're also exported)
+            _ => StripGenericArity(type.Name) // Use type name for complex types (strip `N if present)
         };
     }
     
@@ -431,7 +452,16 @@ public class TypeScriptGenerator
     }
     
     /// <summary>
-    /// Extracts the base type name from a TypeScript type string (strips [] and other wrappers).
+    /// Strips the generic arity suffix (e.g., `1, `2) from a type name.
+    /// </summary>
+    private string StripGenericArity(string name)
+    {
+        var idx = name.IndexOf('`');
+        return idx > 0 ? name[..idx] : name;
+    }
+    
+    /// <summary>
+    /// Extracts the base type name from a TypeScript type string (strips [], generics, and other wrappers).
     /// </summary>
     private string ExtractBaseTypeName(string tsType)
     {
@@ -442,6 +472,11 @@ public class TypeScriptGenerator
         // Remove nullable suffix
         if (tsType.EndsWith(" | null"))
             return ExtractBaseTypeName(tsType[..^7]);
+        
+        // Handle generic types - extract just the base name (ApiResponse<T> -> ApiResponse)
+        var genericStart = tsType.IndexOf('<');
+        if (genericStart > 0)
+            return tsType[..genericStart];
         
         return tsType;
     }
